@@ -193,6 +193,27 @@ internal sealed class RdpHostForm : Form
         ApplyReadOnlyState();
     }
 
+    internal object EnsureScaling()
+    {
+        dynamic client = (_control ?? throw new InvalidOperationException()).Ocx;
+        int error = 0;
+        foreach (int version in new[] { 9, 2 })
+        {
+            try
+            {
+                dynamic settings = version == 9 ? client.AdvancedSettings9 : client.AdvancedSettings2;
+                if (Convert.ToBoolean(settings.SmartSizing)) return new { enabled = true, version, error };
+                settings.SmartSizing = true;
+                if (Convert.ToBoolean(settings.SmartSizing)) return new { enabled = true, version, error };
+            }
+            catch (Exception ex) when (ex is COMException or RuntimeBinderException or InvalidCastException)
+            {
+                error = ex.HResult;
+            }
+        }
+        return new { enabled = false, version = 0, error };
+    }
+
     private void ConfigureAdvanced(object rdp, Action<dynamic> write, string setting)
     {
         dynamic client = rdp;

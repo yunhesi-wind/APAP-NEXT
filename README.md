@@ -6,6 +6,8 @@ APAP NEXT 贡献者于 2026-12-24 整理修改版：改用 .NET 10，移除未�
 
 ## 从源码构建
 
+2026-12-24 的 next.3 新增 `ensure_scaling`，在当前 RDP 控件线程复查并按需恢复 SmartSizing，不重连。
+
 版本以 Host.csproj 的 Version 为准。2026-12-24 的 next.2 移除已停用的环境修复链，环境配置仅由工作台备份与恢复；父进程退出时仅清理已核实的原登录。
 
 如从发布包 `notices/child-session/` 取出文件，先将其中所有文件复制到空目录，去掉文件名末尾的一层 `.txt`。使用 Windows x64、.NET SDK 10.0.405，在 Host.csproj 所在目录运行：

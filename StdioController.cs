@@ -49,6 +49,14 @@ internal sealed class StdioController(CancellationToken lifetime, CancellationTo
                 case "disconnect":
                     data = await DisconnectAsync(Flag(command, "logoff"), "Disconnected.");
                     break;
+                case "ensure_scaling":
+                    if (_state.State != "connected" || _rdp is null) throw new InvalidOperationException();
+                    using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(lifetime))
+                    {
+                        timeout.CancelAfter(1500);
+                        data = await _rdp.InvokeAsync(form => form.EnsureScaling(), timeout.Token);
+                    }
+                    break;
                 case "set_preview":
                     data = await SetPreviewAsync(Flag(command, "visible"), NullableFlag(command, "read_only"));
                     break;
